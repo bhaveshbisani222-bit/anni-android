@@ -241,7 +241,7 @@ class JarvisWakeService : Service(), TextToSpeech.OnInitListener {
                     }
 
                     val floatSamples = FloatArray(readCount) {
-                        ((shortBuf[it] / 32768.0f) * 1.8f).coerceIn(-1.0f, 1.0f)
+                        ((shortBuf[it] / 32768.0f) * 1.3f).coerceIn(-1.0f, 1.0f)
                     }
 
                     for (s in floatSamples) {
@@ -382,6 +382,17 @@ class JarvisWakeService : Service(), TextToSpeech.OnInitListener {
     }
 
     private fun handleActivatedSession(wakeSnapshot: FloatArray, verifyWakeSnapshotFirst: Boolean) {
+        // Siri-style: If Voice Lock is ON, verify wake-word audio BEFORE playing any chime or waking screen!
+        if (verifyWakeSnapshotFirst && prefs.voiceLockEnabled && prefs.getEnrolledSampleCount() > 0) {
+            if (wakeSnapshot.size >= JarvisAudioEngine.SAMPLE_RATE) {
+                val preCheck = JarvisAudioEngine.verifyOwnerVoice(wakeSnapshot, prefs)
+                if (preCheck == VoiceVerifyStatus.REJECTED_OTHER) {
+                    // Silently ignore movie/other voices without irritating chimes or TTS
+                    return
+                }
+            }
+        }
+
         acquireTemporaryWakeLock()
         wakeScreenAndShowOverlay()
         JarvisChimePlayer.playWakeChime()
@@ -509,12 +520,8 @@ class JarvisWakeService : Service(), TextToSpeech.OnInitListener {
     }
 
     private fun handleVoiceRejected() {
-        JarvisChimePlayer.playDeniedChime()
-        JarvisRuntimeState.setVoiceBadge("Unauthorized Voice Blocked ✗")
-        val msg = "Awaz match nahi hui. Sirf owner ki awaz par hi kaam karti hu."
-        JarvisRuntimeState.updateMode(AssistantMode.DENIED, msg)
-        JarvisRuntimeState.setReplyOnly(msg)
-        speakSync(msg)
+        // Siri-style silent ignore: do NOT speak "Awaz match nahi hui" out loud during movies/TV
+        JarvisRuntimeState.setVoiceBadge("Non-owner voice ignored")
         JarvisRuntimeState.updateMode(
             AssistantMode.PASSIVE_WAKE,
             "Say \"Hey Anni\" anytime (Lock-Screen Ready)"
