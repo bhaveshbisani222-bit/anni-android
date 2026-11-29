@@ -221,6 +221,8 @@ class CommandRouter(private val context: Context) {
             "open_app" -> executor.openApp(target, userName)
             "youtube_play" -> executor.playYouTubeQuery(target, userName)
             "play_music" -> executor.playMusicQuery(target, userName)
+            "type_text" -> executor.typeInApp(target, value.ifBlank { target }, userName)
+            "tap_ui" -> executor.tapUiButton(target, userName)
             "maps" -> executor.openMapsNavigation(target, userName)
             "volume" -> executor.adjustVolume(value.ifBlank { "up" }, userName)
             "media" -> executor.controlMedia(value.ifBlank { "pause" }, userName)
