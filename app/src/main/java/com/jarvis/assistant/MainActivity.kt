@@ -831,6 +831,17 @@ fun JarvisDashboardScreen(prefs: JarvisPrefs) {
                     ) {
                         Text("5. Set A.N.N.I. as Default Digital Assistant", fontSize = 12.sp, color = Color(0xFF38BDF8))
                     }
+
+                    val accessOk = remember(resumeTick) {
+                        com.jarvis.assistant.assistant.JarvisAccessibilityService.isEnabled()
+                    }
+                    PermissionActionRow(
+                        title = "6. Auto-Type in Apps (Accessibility)",
+                        granted = accessOk,
+                        onClick = {
+                            context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                        }
+                    )
                 }
             }
 
