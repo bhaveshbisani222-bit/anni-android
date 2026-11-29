@@ -60,9 +60,9 @@ object JarvisAudioEngine {
                             modelType = "zipformer2"
                         ),
                         keywordsFile = "$KWS_MODEL_DIR/keywords.txt",
-                        keywordsScore = 2.4f,
-                        keywordsThreshold = 0.07f,
-                        numTrailingBlanks = 1
+                        keywordsScore = 1.8f,
+                        keywordsThreshold = 0.20f,
+                        numTrailingBlanks = 2
                     )
                     keywordSpotter = KeywordSpotter(assetManager = appCtx.assets, config = kwsConfig)
                 }
