@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">A.N.N.I. AI</string>
+    <string name="accessibility_service_desc">Allows A.N.N.I. AI to type text and tap buttons inside open apps when you command it by voice.</string>
     <string name="notification_service_name">A.N.N.I. Message Reader</string>
 </resources>
