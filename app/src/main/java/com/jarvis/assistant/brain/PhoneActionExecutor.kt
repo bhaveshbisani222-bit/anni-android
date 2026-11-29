@@ -371,6 +371,36 @@ class PhoneActionExecutor(private val context: Context) {
         context.startActivity(intent)
     }
 
+    fun typeInApp(appName: String, textToType: String, userName: String): String {
+        val svc = com.jarvis.assistant.assistant.JarvisAccessibilityService.instance
+            ?: return "App ke andar type karne ke liye Settings → Auto-Type in Apps (Accessibility) ON karein, $userName."
+
+        if (appName.isNotBlank()) {
+            openApp(appName, userName)
+            try {
+                Thread.sleep(1500)
+            } catch (_: Exception) {
+            }
+        }
+        val ok = svc.typeText(textToType)
+        return if (ok) {
+            "Type kar diya hai: \"$textToType\", $userName."
+        } else {
+            "Screen par koi typing box nahi mila, $userName. Pehle chat ya search box kholein."
+        }
+    }
+
+    fun tapUiButton(label: String, userName: String): String {
+        val svc = com.jarvis.assistant.assistant.JarvisAccessibilityService.instance
+            ?: return "Tap karne ke liye Settings → Auto-Type in Apps (Accessibility) ON karein, $userName."
+        val ok = svc.tapByText(label)
+        return if (ok) {
+            "\"$label\" par tap kar diya hai, $userName."
+        } else {
+            "Screen par \"$label\" button nahi mila, $userName."
+        }
+    }
+
     private fun findContactPhone(nameQuery: String): String? {
         val hasPerm = ContextCompat.checkSelfPermission(
             context,
